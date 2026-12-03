@@ -30,4 +30,9 @@ public class VentaController {
     public List<VentaRespuesta> listar() {
         return servicio.listar();
     }
+
+    @GetMapping("/totales")
+    public List<TotalPorProducto> totalesPorProducto() {
+        return servicio.totalesPorProducto();
+    }
 }
