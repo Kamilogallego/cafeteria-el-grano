@@ -131,6 +131,42 @@ class CafeteriaApiTest {
     }
 
     @Test
+    void elRangoDeUnSoloPrecioContieneElCafeAmericano() {
+        // Las pruebas crean productos de 3000: el rango 3500-3500 no los incluye
+        cliente.get().uri("/api/productos/rango?min=3500&max=3500").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$[?(@.nombre == 'Café americano')]").exists();
+    }
+
+    @Test
+    void elRangoInvertidoResponde400() {
+        cliente.get().uri("/api/productos/rango?min=5000&max=3000").exchange()
+                .expectStatus().isBadRequest()
+                .expectBody()
+                .jsonPath("$.detail").isEqualTo("El precio mínimo no puede ser mayor que el máximo");
+    }
+
+    @Test
+    void elResumenIncluyeAlMenosElMenuInicial() {
+        cliente.get().uri("/api/productos/resumen").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.productos").value(Integer.class, n -> assertThat(n).isGreaterThanOrEqualTo(6))
+                .jsonPath("$.valorInventario").value(Long.class, v -> assertThat(v).isPositive());
+    }
+
+    @Test
+    void diezUnidadesTienenDescuento() {
+        long id = crearProducto(10);
+
+        vender(id, 10)
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.total").isEqualTo(27000);
+    }
+
+    @Test
     void soloSeEliminanProductosSinVentas() {
         long conVentas = crearProducto(5);
         vender(conVentas, 1).expectStatus().isCreated();
