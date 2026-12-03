@@ -42,6 +42,10 @@ public class ProductoService {
         return productos.findByPrecioBetweenOrderByPrecio(minimo, maximo);
     }
 
+    public ResumenInventario resumenInventario() {
+        return ResumenInventario.de(productos.findAll());
+    }
+
     public List<Producto> stockBajo() {
         return productos.conStockBajo(config.stockMinimo());
     }
