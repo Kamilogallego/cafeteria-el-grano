@@ -35,6 +35,13 @@ public class ProductoService {
                 .orElseThrow(() -> new NoEncontradoException("No existe el producto " + id));
     }
 
+    public List<Producto> productosEnRango(int minimo, int maximo) {
+        if (minimo > maximo) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser mayor que el máximo");
+        }
+        return productos.findByPrecioBetweenOrderByPrecio(minimo, maximo);
+    }
+
     public List<Producto> stockBajo() {
         return productos.conStockBajo(config.stockMinimo());
     }
