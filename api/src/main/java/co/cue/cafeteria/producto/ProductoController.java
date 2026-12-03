@@ -35,6 +35,11 @@ public class ProductoController {
         return ProductoRespuesta.de(servicio.buscar(id));
     }
 
+    @GetMapping("/rango")
+    public List<ProductoRespuesta> listarPorRango(@RequestParam int min, @RequestParam int max) {
+        return servicio.productosEnRango(min, max).stream().map(ProductoRespuesta::de).toList();
+    }
+
     @GetMapping("/stock-bajo")
     public List<ProductoRespuesta> stockBajo() {
         return servicio.stockBajo().stream().map(ProductoRespuesta::de).toList();
